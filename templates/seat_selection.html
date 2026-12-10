@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head><title>Select Seat</title></head>
+<body>
+  <h2>Choose Your Seat ({{gender}})</h2>
+  <p>Hello {{name}}, safe seats are shown below:</p>
+  <ul>
+    {% for s in seats %}
+      <li>
+        <a href="{{ url_for('confirm', name=name, gender=gender, seat=s) }}">
+          Seat {{s}}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+  <a href="{{url_for('index')}}">Back</a>
+</body>
+</html>

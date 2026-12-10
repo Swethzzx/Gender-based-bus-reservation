@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bus Reservation</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: url("{{ url_for('static', filename='images/bg4.jpg') }}") no-repeat center center/cover; margin:0; padding:0; color:#333; }
+    .container { max-width:1000px; margin:40px auto; background:rgba(255,255,255,0.95); padding:25px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+    h2,h3 { text-align:center; color:#0066cc; }
+    .section { background:#f9f9f9; padding:15px; border-radius:10px; margin-bottom:20px; }
+    label { display:block; margin:10px 0 5px; font-weight:bold; }
+    select, input[type="text"], input[type="email"], input[type="number"], input[type="date"] { width:100%; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; }
+    button { padding:12px; background: linear-gradient(to right,#007bff,#0056b3); border:none; border-radius:8px; color:#fff; font-size:16px; cursor:pointer; width:100%; }
+    button:hover { background: linear-gradient(to right,#0056b3,#003d80); }
+    table { width:100%; border-collapse:collapse; text-align:center; }
+    table thead { background:#0066cc; color:#fff; }
+    table td, table th { padding:10px; border:1px solid #ddd; }
+
+    /* Seat Layout */
+    #seat-layout { display:flex; justify-content:center; margin-top:15px; }
+    .seats-grid { display:grid; grid-template-columns:repeat(4, auto); gap:10px; }
+    .seat { display:inline-block; padding:8px 12px; border-radius:6px; cursor:pointer; text-align:center; position:relative; transition:0.2s; }
+    .seat input { margin-right:5px; cursor:pointer; }
+    .seat.available { background:#e0e0e0; }
+    .seat.available:hover { background:#c0c0c0; }
+    .seat.male { background:#4da6ff; color:white; cursor:not-allowed; }
+    .seat.female { background:#ff66b2; color:white; cursor:not-allowed; }
+    .seat.blocked { background:#888; color:white; cursor:not-allowed; }
+    .valid-seat { background:#4caf50 !important; color:white !important; }
+    .invalid-seat { background:#ff4d4d !important; color:white !important; cursor:not-allowed; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>🚌 Bus Seat Booking</h2>
+
+  <form action="{{ url_for('book') }}" method="POST" onsubmit="return validateSeatsOnSubmit()">
+    
+    <!-- Journey Details -->
+    <div class="section">
+      <h3>Journey Details</h3>
+      <label>Bus Route:</label>
+      <select name="bus_route" required>
+        <option {% if route=="CHENNAI → BANGALORE" %}selected{% endif %}>CHENNAI → BANGALORE</option>
+        <option {% if route=="MADURAI → BANGALORE" %}selected{% endif %}>MADURAI → BANGALORE</option>
+        <option {% if route=="TRICHY → BANGALORE" %}selected{% endif %}>TRICHY → BANGALORE</option>
+        <option {% if route=="THIRUNELVELI → BANGALORE" %}selected{% endif %}>THIRUNELVELI → BANGALORE</option>
+      </select>
+
+      <label>Bus Type:</label>
+      <select name="bus_type" required>
+        <option>AC SLEEPER</option>
+        <option>NON AC SLEEPER</option>
+        <option>AC SEATER</option>
+        <option>NON AC SEATER</option>
+      </select>
+
+      <label>Boarding Point:</label>
+      <select name="boarding_point" required>
+        <option>CHENNAI - Koyambedu</option>
+        <option>MADURAI - Mattuthavani</option>
+        <option>TRICHY - Milk Station</option>
+        <option>THIRUNELVELI - Omni Bus Stand</option>
+      </select>
+
+      <label>Select Date:</label>
+      <input type="date" name="journey_date" required>
+
+      <label>Dropping Point:</label>
+      <select name="dropping_point" required>
+        <option>BANGALORE</option>
+      </select>
+    </div>
+
+    <!-- Passenger Details -->
+    <div class="section">
+      <h3>Passenger Details</h3>
+      <label>Number of Seats:</label>
+      <input type="number" name="seats" id="seats" value="{{ num }}" min="1" required onchange="updatePassengerRows(); updateSeatColors();">
+
+      <table>
+        <thead><tr><th>Name</th><th>Gender</th><th>Email</th></tr></thead>
+        <tbody id="passenger-rows"></tbody>
+      </table>
+    </div>
+
+    <!-- Seat Selection -->
+    <div class="section">
+      <h3>Select Seats</h3>
+      <div id="seat-layout">
+        <div class="seats-grid">
+          {% for s in seats %}
+            {% set seat_str = s|string %}
+            {% if booked.get(seat_str) %}
+              {% if booked[seat_str] == "Male" %}
+                <label class="seat male" id="seat-{{s}}">Seat {{s}}</label>
+              {% elif booked[seat_str] == "Female" %}
+                <label class="seat female" id="seat-{{s}}">Seat {{s}}</label>
+              {% elif booked[seat_str] == "Blocked" %}
+                <label class="seat blocked" id="seat-{{s}}">Seat {{s}}</label>
+              {% endif %}
+            {% else %}
+              <label class="seat available" id="seat-{{s}}">
+                <input type="checkbox" class="seat-check" name="seat" value="{{s}}"> Seat {{s}}
+              </label>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <button type="submit">Confirm Booking</button>
+  </form>
+</div>
+
+<script>
+// --- Passenger Rows ---
+function updatePassengerRows(){
+  const num = parseInt(document.getElementById("seats").value);
+  const tbody = document.getElementById("passenger-rows");
+  tbody.innerHTML="";
+  for(let i=1;i<=num;i++){
+    tbody.innerHTML+=`<tr>
+      <td><input type="text" name="name${i}" required></td>
+      <td>
+        <input type="radio" name="gender${i}" value="Male" required> Male
+        <input type="radio" name="gender${i}" value="Female"> Female
+      </td>
+      <td><input type="email" name="email${i}" required></td>
+    </tr>`;
+  }
+}
+
+// --- Get Adjacent Seats (Left/Right in 4-per-row) ---
+function getAdjacent(seatNum){
+  const rowStart = Math.floor((seatNum-1)/4)*4+1;
+  const rowEnd = rowStart+3;
+  const adj=[];
+  if(seatNum>rowStart) adj.push(seatNum-1);
+  if(seatNum<rowEnd) adj.push(seatNum+1);
+  return adj;
+}
+
+// --- Update Seat Colors ---
+function updateSeatColors(){
+  const bookedSeats={};
+  document.querySelectorAll(".seat.male,.seat.female").forEach(seat=>{
+    const id=seat.id.split("-")[1];
+    bookedSeats[id]=seat.classList.contains("male")?"Male":"Female";
+  });
+
+  document.querySelectorAll(".seat.available").forEach(seat=>{
+    seat.classList.remove("valid-seat","invalid-seat");
+    const seatNum=parseInt(seat.id.split("-")[1]);
+    const adj=getAdjacent(seatNum);
+    let invalid=false;
+    adj.forEach(a=>{
+      if(bookedSeats[a] && bookedSeats[a]!==getSelectedGender(seatNum)){
+        invalid=true;
+      }
+    });
+    if(invalid) seat.classList.add("invalid-seat");
+    else seat.classList.add("valid-seat");
+  });
+}
+
+// --- Get Gender for Current Seat (if selected) ---
+function getSelectedGender(seatNum){
+  const selectedSeats=[...document.querySelectorAll(".seat-check:checked")];
+  for(let i=0;i<selectedSeats.length;i++){
+    const s=parseInt(selectedSeats[i].value);
+    if(s===seatNum){
+      const gender=document.querySelector(`input[name=gender${i+1}]:checked`);
+      if(gender) return gender.value;
+    }
+  }
+  return null;
+}
+
+// --- Validate on Submit ---
+function validateSeatsOnSubmit(){
+  const numPassengers=parseInt(document.getElementById("seats").value);
+  const selectedSeats=[...document.querySelectorAll(".seat-check:checked")];
+  if(selectedSeats.length!==numPassengers){
+    alert(`❌ Please select exactly ${numPassengers} seat(s).`);
+    return false;
+  }
+  if(selectedSeats.some(s=>s.closest(".seat").classList.contains("invalid-seat"))){
+    alert("❌ Cannot select seats due to adjacency rules.");
+    return false;
+  }
+  for(let i=1;i<=numPassengers;i++){
+    if(!document.querySelector(`input[name=gender${i}]:checked`)){
+      alert(`❌ Please select gender for passenger ${i}`);
+      return false;
+    }
+  }
+  return true;
+}
+
+// --- Event Listeners ---
+document.addEventListener("change", e=>{
+  if(e.target.matches(".seat-check") || e.target.matches("input[type=radio]")){
+    updateSeatColors();
+  }
+});
+
+document.addEventListener("DOMContentLoaded",()=>{
+  updatePassengerRows();
+  updateSeatColors();
+});
+</script>
+</body>
+</html>
+

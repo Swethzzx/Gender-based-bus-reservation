@@ -1,0 +1,56 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>🚌BUS RESERVATION</title>
+</head>
+<body>
+  <h1>🚌BUS TICKET BOOKING</h1>
+  <a href="{{url_for('book')}}">BOOK NOW</a><br>
+  <a href="{{ url_for('admin') }}">VIEW BOOKINGS</a>
+
+  <h2>Welcome to ABC Travels</h2>
+  <h3>Thank you for choosing ABC Travels. It's our pleasure to make your every journey safe and memorable.</h3>
+  <p>Use the above buttons to book a seat or view bookings</p>
+  
+  <!-- All images use Flask's url_for with static folder -->
+  
+  <img src="{{ url_for('static', filename='images/bus1.webp') }}"style="width:300px">
+  <img src="{{ url_for('static', filename='images/proj2.jpg') }}"style="width:300px">
+  <img src="{{ url_for('static', filename='images/bus2.jpg') }}"style="width:255px">
+  <img src="{{ url_for('static', filename='images/proj1.jpg') }}"style="width:300px">
+
+  
+   
+   <style>
+    body {
+      background-image: url("{{ url_for('static', filename='images/bg3.avif') }}");
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+  <center>
+    <h2>CORE FUNCTIONALITIES</h2>
+    <h3>ADVANCED BUS SEARCH:</h3>
+      Users can search for buses based on origin, destination, date, and number of passengers.<br> Options to filter results by bus type (e.g., AC, non-AC, sleeper), bus operator, and price are usually available.
+    <h3>
+      SEAT SELECTION:
+    </h3><p>
+Users can view a graphical representation of the bus and select their preferred seats.</p>
+<h3>
+  NOTIFICATION:
+</h3><b>
+  Once the ticket has been successfully booked by you,you will be getting a message regarding successful bookings.
+</b>
+<h2>HAVE A SAFE AND MEMORABLE JOURNEY WITH US!!!</h2></center>
+  <footer>
+  <p>&copy; 2025 Bus Booking System</p>
+  <p>Email: support@busbooking.com</p>
+</footer>
+
+  </body>
+</html>

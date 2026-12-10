@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Your Bus Ticket</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: url("{{ url_for('static', filename='images/bg4.jpg') }}") no-repeat center center/cover;
+      margin: 0; padding: 0; color: #333;
+    }
+    .container {
+      max-width: 900px; margin: 40px auto;
+      background: rgba(255,255,255,0.95);
+      padding: 25px; border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    h2, h3 { text-align: center; color: #0066cc; }
+    .section {
+      background: #f9f9f9; padding: 15px;
+      border-radius: 10px; margin-bottom: 20px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    table th, table td {
+      border: 1px solid #ddd; padding: 10px;
+      text-align: center;
+    }
+    table thead { background: #0066cc; color: #fff; }
+    .ticket-footer {
+      margin-top: 20px; text-align: center;
+      font-style: italic; color: #555;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 20px;
+      background: linear-gradient(to right, #007bff, #0056b3);
+      color: white; border: none; border-radius: 8px;
+      text-decoration: none; font-size: 16px;
+    }
+    .btn:hover { background: linear-gradient(to right, #0056b3, #003d80); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>🎫 Your Bus Ticket</h2>
+
+  <!-- Journey Section -->
+  <div class="section">
+    <h3>Journey Details</h3>
+    <table>
+      <tr><th>Route</th><td>{{ ticket.bus_route }}</td></tr>
+      <tr><th>Bus Type</th><td>{{ ticket.bus_type }}</td></tr>
+      <tr><th>Boarding Point</th><td>{{ ticket.boarding_point }}</td></tr>
+      <tr><th>Dropping Point</th><td>{{ ticket.dropping_point }}</td></tr>
+      <tr><th>Date of Journey</th><td>{{ ticket.journey_date }}</td></tr>
+    </table>
+  </div>
+
+  <!-- Passenger Section -->
+  <div class="section">
+    <h3>Passenger Details</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Seat Number</th>
+          <th>Name</th>
+          <th>Gender</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in ticket.passengers %}
+        <tr>
+          <td>{{ p.seat }}</td>
+          <td>{{ p.name }}</td>
+          <td>{{ p.gender }}</td>
+          <td>{{ p.email }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ticket-footer">
+    ✅ Thank you for booking with us. Have a safe journey!
+  </div>
+
+  <div style="text-align: center;">
+    <a href="{{ url_for('book') }}" class="btn">Book Another Ticket</a>
+  </div>
+</div>
+
+</body>
+</html>
+
+
